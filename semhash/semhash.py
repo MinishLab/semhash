@@ -207,8 +207,9 @@ class SemHash(Generic[Record]):
         )
 
         if self._was_string:
-            # Convert records back to strings if the records were originally strings
-            return map_deduplication_result_to_strings(result, columns=self.columns)
+            return map_deduplication_result_to_strings(
+                result, columns=self.columns, queries_are_strings=isinstance(records[0], str)
+            )
 
         return result
 
@@ -291,7 +292,8 @@ class SemHash(Generic[Record]):
         if candidate_limit == "auto":
             candidate_limit = compute_candidate_limit(total=len(ranking.selected), selection_size=selection_size)
         return self._to_output(
-            self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy)
+            self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy),
+            was_string=isinstance(records[0], str),
         )
 
     def self_find_representative(
@@ -319,7 +321,8 @@ class SemHash(Generic[Record]):
         if candidate_limit == "auto":
             candidate_limit = compute_candidate_limit(total=len(ranking.selected), selection_size=selection_size)
         return self._to_output(
-            self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy)
+            self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy),
+            was_string=self._was_string,
         )
 
     def filter_outliers(
@@ -341,7 +344,8 @@ class SemHash(Generic[Record]):
         if outlier_percentage < 0.0 or outlier_percentage > 1.0:
             raise ValueError("outlier_percentage must be between 0 and 1")
         ranking, _ = self._rank_by_average_similarity(records)
-        return self._split_into_outliers(ranking, outlier_percentage)
+        result = self._split_into_outliers(ranking, outlier_percentage)
+        return self._to_output(result, was_string=isinstance(records[0], str))
 
     def self_filter_outliers(
         self,
@@ -367,7 +371,7 @@ class SemHash(Generic[Record]):
             for first, score in zip(ranking.selected, ranking.scores_selected)
             for record in groups[id(first)]
         ]
-        return self._split_into_outliers(
+        result = self._split_into_outliers(
             FilterResult(
                 selected=[record for record, _ in ranked],
                 filtered=[],
@@ -375,6 +379,7 @@ class SemHash(Generic[Record]):
             ),
             outlier_percentage,
         )
+        return self._to_output(result, was_string=self._was_string)
 
     def _split_into_outliers(self, ranking: FilterResult, outlier_percentage: float) -> FilterResult:
         """
@@ -385,18 +390,16 @@ class SemHash(Generic[Record]):
         :return: A FilterResult where 'selected' contains the inliers and 'filtered' contains the outliers.
         """
         inlier_count = len(ranking.selected) - ceil(len(ranking.selected) * outlier_percentage)
-        return self._to_output(
-            FilterResult(
-                selected=ranking.selected[:inlier_count],
-                filtered=ranking.selected[inlier_count:],
-                scores_selected=ranking.scores_selected[:inlier_count],
-                scores_filtered=ranking.scores_selected[inlier_count:],
-            )
+        return FilterResult(
+            selected=ranking.selected[:inlier_count],
+            filtered=ranking.selected[inlier_count:],
+            scores_selected=ranking.scores_selected[:inlier_count],
+            scores_filtered=ranking.scores_selected[inlier_count:],
         )
 
-    def _to_output(self, result: FilterResult) -> FilterResult:
+    def _to_output(self, result: FilterResult, *, was_string: bool) -> FilterResult:
         """Convert the records in a FilterResult back to strings if the records were originally strings."""
-        if not self._was_string:
+        if not was_string:
             return result
         return FilterResult(
             selected=[dict_to_string(record, self.columns) for record in result.selected],
