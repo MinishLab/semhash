@@ -2,154 +2,154 @@
   {
     "dataset": "bbc",
     "original_train_size": 1225,
-    "deduplicated_train_size": 1148,
-    "percent_removed": 6.285714285714283,
-    "build_time_seconds": 0.1762163750026957,
-    "deduplication_time_seconds": 0.009695124997961102,
-    "time_seconds": 0.18591150000065682
+    "deduplicated_train_size": 1160,
+    "percent_removed": 5.306122448979589,
+    "build_time_seconds": 0.08228383300593123,
+    "deduplication_time_seconds": 0.007828624977264553,
+    "time_seconds": 0.09011245798319578
   },
   {
     "dataset": "senteval_cr",
     "original_train_size": 3012,
-    "deduplicated_train_size": 2992,
-    "percent_removed": 0.6640106241699861,
-    "build_time_seconds": 0.12137100000109058,
-    "deduplication_time_seconds": 0.029432167000777554,
-    "time_seconds": 0.15080316700186813
+    "deduplicated_train_size": 3004,
+    "percent_removed": 0.26560424966799445,
+    "build_time_seconds": 0.05288445801124908,
+    "deduplication_time_seconds": 0.025682082981802523,
+    "time_seconds": 0.0785665409930516
   },
   {
     "dataset": "tweet_sentiment_extraction",
     "original_train_size": 27481,
-    "deduplicated_train_size": 26775,
-    "percent_removed": 2.569047705687566,
-    "build_time_seconds": 1.3021473750013683,
-    "deduplication_time_seconds": 0.37088470900198445,
-    "time_seconds": 1.6730320840033528
+    "deduplicated_train_size": 27046,
+    "percent_removed": 1.582911829991629,
+    "build_time_seconds": 0.5076506669865921,
+    "deduplication_time_seconds": 0.4142158339964226,
+    "time_seconds": 0.9218665009830147
   },
   {
     "dataset": "emotion",
     "original_train_size": 16000,
-    "deduplicated_train_size": 15739,
-    "percent_removed": 1.6312499999999952,
-    "build_time_seconds": 0.4828177079980378,
-    "deduplication_time_seconds": 0.19528612499925657,
-    "time_seconds": 0.6781038329972944
+    "deduplicated_train_size": 15889,
+    "percent_removed": 0.6937500000000041,
+    "build_time_seconds": 0.27774158300599083,
+    "deduplication_time_seconds": 0.19270449999021366,
+    "time_seconds": 0.4704460829962045
   },
   {
     "dataset": "amazon_counterfactual",
     "original_train_size": 5000,
-    "deduplicated_train_size": 4992,
-    "percent_removed": 0.16000000000000458,
-    "build_time_seconds": 0.22153624999918975,
-    "deduplication_time_seconds": 0.04794116700213635,
-    "time_seconds": 0.2694774170013261
+    "deduplicated_train_size": 4998,
+    "percent_removed": 0.039999999999995595,
+    "build_time_seconds": 0.0722738339973148,
+    "deduplication_time_seconds": 0.046256500005256385,
+    "time_seconds": 0.11853033400257118
   },
   {
     "dataset": "ag_news",
     "original_train_size": 120000,
-    "deduplicated_train_size": 107882,
-    "percent_removed": 10.098333333333331,
-    "build_time_seconds": 3.275759290998394,
-    "deduplication_time_seconds": 2.4731626249995315,
-    "time_seconds": 5.748921915997926
+    "deduplicated_train_size": 109946,
+    "percent_removed": 8.378333333333332,
+    "build_time_seconds": 2.676411458000075,
+    "deduplication_time_seconds": 2.0554405419970863,
+    "time_seconds": 4.731851999997161
   },
   {
     "dataset": "enron_spam",
     "original_train_size": 31716,
-    "deduplicated_train_size": 21121,
-    "percent_removed": 33.405851935931395,
-    "build_time_seconds": 1.1878026249978575,
-    "deduplication_time_seconds": 0.44431537499986007,
-    "time_seconds": 1.6321179999977176
+    "deduplicated_train_size": 21852,
+    "percent_removed": 31.10102156640182,
+    "build_time_seconds": 0.46140299999387935,
+    "deduplication_time_seconds": 0.3460086249979213,
+    "time_seconds": 0.8074116249918006
   },
   {
     "dataset": "subj",
     "original_train_size": 8000,
-    "deduplicated_train_size": 7990,
-    "percent_removed": 0.12499999999999734,
-    "build_time_seconds": 0.34191370800181176,
-    "deduplication_time_seconds": 0.10950004199912655,
-    "time_seconds": 0.4514137500009383
+    "deduplicated_train_size": 7991,
+    "percent_removed": 0.11250000000000426,
+    "build_time_seconds": 0.14867070800391957,
+    "deduplication_time_seconds": 0.10164587499457411,
+    "time_seconds": 0.2503165829984937
   },
   {
     "dataset": "sst5",
     "original_train_size": 8544,
-    "deduplicated_train_size": 8526,
-    "percent_removed": 0.2106741573033699,
-    "build_time_seconds": 0.35040350000053877,
-    "deduplication_time_seconds": 0.10490237500198418,
-    "time_seconds": 0.45530587500252295
+    "deduplicated_train_size": 8531,
+    "percent_removed": 0.1521535580524369,
+    "build_time_seconds": 0.1941677920112852,
+    "deduplication_time_seconds": 0.13278829099726863,
+    "time_seconds": 0.32695608300855383
   },
   {
     "dataset": "20_newgroups",
     "original_train_size": 11314,
-    "deduplicated_train_size": 10717,
-    "percent_removed": 5.276648400212125,
-    "build_time_seconds": 0.49274829199930537,
-    "deduplication_time_seconds": 0.11272816700147814,
-    "time_seconds": 0.6054764590007835
+    "deduplicated_train_size": 10742,
+    "percent_removed": 5.0556832243238485,
+    "build_time_seconds": 0.1735126669809688,
+    "deduplication_time_seconds": 0.09359279199270532,
+    "time_seconds": 0.2671054589736741
   },
   {
     "dataset": "hatespeech_offensive",
     "original_train_size": 22783,
-    "deduplicated_train_size": 22233,
-    "percent_removed": 2.4140806741868914,
-    "build_time_seconds": 0.6664763750013663,
-    "deduplication_time_seconds": 0.2959712080009922,
-    "time_seconds": 0.9624475830023584
+    "deduplicated_train_size": 22453,
+    "percent_removed": 1.448448404512137,
+    "build_time_seconds": 0.36001295899040997,
+    "deduplication_time_seconds": 0.251703166984953,
+    "time_seconds": 0.611716125975363
   },
   {
     "dataset": "ade",
     "original_train_size": 17637,
-    "deduplicated_train_size": 15723,
-    "percent_removed": 10.852185745875154,
-    "build_time_seconds": 0.5355710839976382,
-    "deduplication_time_seconds": 0.2090475000004517,
-    "time_seconds": 0.7446185839980899
+    "deduplicated_train_size": 15798,
+    "percent_removed": 10.426943357713892,
+    "build_time_seconds": 0.3542046249785926,
+    "deduplication_time_seconds": 0.3076234170002863,
+    "time_seconds": 0.6618280419788789
   },
   {
     "dataset": "imdb",
     "original_train_size": 25000,
-    "deduplicated_train_size": 24847,
-    "percent_removed": 0.6120000000000014,
-    "build_time_seconds": 1.325603665998642,
-    "deduplication_time_seconds": 0.31292716700045276,
-    "time_seconds": 1.6385308329990949
+    "deduplicated_train_size": 24875,
+    "percent_removed": 0.5000000000000004,
+    "build_time_seconds": 0.440583040995989,
+    "deduplication_time_seconds": 0.3077678340196144,
+    "time_seconds": 0.7483508750156034
   },
   {
     "dataset": "massive_scenario",
     "original_train_size": 11514,
-    "deduplicated_train_size": 9665,
-    "percent_removed": 16.05871113427132,
-    "build_time_seconds": 0.3495884580006532,
-    "deduplication_time_seconds": 0.10384745799819939,
-    "time_seconds": 0.4534359159988526
+    "deduplicated_train_size": 10468,
+    "percent_removed": 9.08459266979329,
+    "build_time_seconds": 0.18055304102017544,
+    "deduplication_time_seconds": 0.09604270799900405,
+    "time_seconds": 0.2765957490191795
   },
   {
     "dataset": "student",
     "original_train_size": 117519,
-    "deduplicated_train_size": 69696,
-    "percent_removed": 40.69384525055523,
-    "build_time_seconds": 3.4031454579999263,
-    "deduplication_time_seconds": 4.874128916999325,
-    "time_seconds": 8.277274374999251
+    "deduplicated_train_size": 91064,
+    "percent_removed": 22.511253499434137,
+    "build_time_seconds": 2.141833374975249,
+    "deduplication_time_seconds": 2.2007687920122407,
+    "time_seconds": 4.34260216698749
   },
   {
     "dataset": "squad_v2",
     "original_train_size": 130319,
-    "deduplicated_train_size": 110480,
-    "percent_removed": 15.22341331655399,
-    "build_time_seconds": 5.937046999999438,
-    "deduplication_time_seconds": 3.722715916999732,
-    "time_seconds": 9.65976291699917
+    "deduplicated_train_size": 112866,
+    "percent_removed": 13.392521428187754,
+    "build_time_seconds": 3.180365708016325,
+    "deduplication_time_seconds": 3.112715416995343,
+    "time_seconds": 6.293081125011668
   },
   {
     "dataset": "wikitext",
     "original_train_size": 1801350,
-    "deduplicated_train_size": 900554,
-    "percent_removed": 50.00671718433397,
-    "build_time_seconds": 44.6954585420026,
-    "deduplication_time_seconds": 29.619445874999656,
-    "time_seconds": 74.31490441700225
+    "deduplicated_train_size": 935800,
+    "percent_removed": 48.05007355594415,
+    "build_time_seconds": 39.0202667080157,
+    "deduplication_time_seconds": 28.270351332990685,
+    "time_seconds": 67.29061804100638
   }
 ]
