@@ -448,7 +448,8 @@ class SemHash(Generic[Record]):
         :param neighbors: The nearest neighbors of each record.
         :return: A FilterResult containing the ranking, and the embeddings of the records in ranked order.
         """
-        scores = [np.mean(sims) for _, sims in neighbors]
+        # A single unique record has no other neighbors, so use a neutral similarity score.
+        scores = [np.mean(sims) if len(sims) else 0.0 for _, sims in neighbors]
         # Stable descending sort, so ties keep their input order.
         order = sorted(range(len(records)), key=lambda i: scores[i], reverse=True)
         ranking = FilterResult(

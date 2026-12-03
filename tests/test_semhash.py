@@ -440,6 +440,53 @@ def angular_model() -> Encoder:
     return AngularEncoder()
 
 
+@pytest.mark.filterwarnings("error::RuntimeWarning")
+@pytest.mark.parametrize("backend", ["basic", "usearch"])
+@pytest.mark.parametrize("copies", [1, 2])
+@pytest.mark.parametrize("as_dict", [False, True])
+def test_single_group_self_ranking(angular_model: Encoder, backend: str, copies: int, as_dict: bool) -> None:
+    """A single unique group has neutral scores, including cached rankings and exact copies."""
+    records = [{"text": "A", "id": i} for i in range(copies)] if as_dict else ["A"] * copies
+    semhash = SemHash.from_records(
+        records, columns=["text"] if as_dict else None, model=angular_model, ann_backend=backend
+    )
+
+    representatives = semhash.self_find_representative(selection_size=1)
+    assert representatives.selected == records[:1]
+    assert representatives.filtered == []
+    assert representatives.scores_selected == [0.0]
+
+    inliers = semhash.self_filter_outliers(outlier_percentage=0.0)
+    assert inliers.selected == records
+    assert inliers.filtered == []
+    assert inliers.scores_selected == [0.0] * copies
+
+    outliers = semhash.self_filter_outliers(outlier_percentage=1.0)
+    assert outliers.selected == []
+    assert outliers.filtered == records
+    assert outliers.scores_filtered == [0.0] * copies
+
+    # Cross-dataset queries still have the one indexed record as a real neighbor.
+    query = records[:1]
+    external = semhash.filter_outliers(query, outlier_percentage=0.0)
+    assert external.selected == query
+    assert external.scores_selected == pytest.approx([1.0])
+
+
+@pytest.mark.parametrize("backend", ["basic", "usearch"])
+def test_self_ranking_with_neighbors(angular_model: Encoder, backend: str) -> None:
+    """Nonempty neighborhoods keep their mean cosine similarity and descending ranking."""
+    semhash = SemHash.from_embeddings(
+        np.array([[1.0, 0.0], [0.8, 0.6], [0.0, 1.0]], dtype=np.float32),
+        ["A", "B", "C"],
+        model=angular_model,
+        ann_backend=backend,
+    )
+    result = semhash.self_filter_outliers(outlier_percentage=0.0)
+    assert result.selected == ["B", "A", "C"]
+    assert result.scores_selected == pytest.approx([0.7, 0.4, 0.3], abs=1e-3)
+
+
 @pytest.mark.parametrize("backend", ["basic", "usearch"])
 def test_cross_dataset_reports_one_canonical(angular_model: Encoder, backend: str) -> None:
     """Report the best reference record, not every near match or exact copy."""
