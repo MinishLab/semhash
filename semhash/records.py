@@ -153,18 +153,21 @@ def dict_to_string(record: dict[str, str], columns: Sequence[str]) -> str:
     return "\t".join(str(record.get(c, "")) for c in columns)
 
 
-def map_deduplication_result_to_strings(result: DeduplicationResult, columns: Sequence[str]) -> DeduplicationResult:
-    """Convert the record and duplicates in each DuplicateRecord back to strings if self.was_string is True."""
-    deduplicated_str = [dict_to_string(r, columns) for r in result.selected]
+def map_deduplication_result_to_strings(
+    result: DeduplicationResult, columns: Sequence[str], *, queries_are_strings: bool = True
+) -> DeduplicationResult:
+    """Restore string references and restore query strings only when the queries were strings."""
+    selected = (
+        [dict_to_string(record, columns) for record in result.selected] if queries_are_strings else result.selected
+    )
     mapped = []
     for dup_rec in result.filtered:
-        record_as_str = dict_to_string(dup_rec.record, columns)
         mapped.append(
             DuplicateRecord(
-                record=record_as_str,
+                record=dict_to_string(dup_rec.record, columns) if queries_are_strings else dup_rec.record,
                 duplicate_of=dict_to_string(dup_rec.duplicate_of, columns),
                 score=dup_rec.score,
                 exact=dup_rec.exact,
             )
         )
-    return DeduplicationResult(selected=deduplicated_str, filtered=mapped, threshold=result.threshold, columns=columns)
+    return DeduplicationResult(selected=selected, filtered=mapped, threshold=result.threshold, columns=columns)

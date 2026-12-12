@@ -440,6 +440,36 @@ def angular_model() -> Encoder:
     return AngularEncoder()
 
 
+def test_deduplicate_preserves_dict_queries_against_string_index(angular_model: Encoder) -> None:
+    """Keep query metadata and the original string references across match types."""
+    semhash = SemHash.from_records(["A"], model=angular_model, ann_backend="basic")
+    exact, near, distinct = records = [{"id": i, "text": text} for i, text in enumerate("ABC")]
+
+    result = semhash.deduplicate(records, threshold=0.7)
+
+    assert result.selected == [distinct]
+    assert [(duplicate.record, duplicate.duplicate_of, duplicate.exact) for duplicate in result.filtered] == [
+        (exact, "A", True),
+        (near, "A", False),
+    ]
+    result.rethreshold(0.8)
+    assert result.selected == [distinct, near]
+
+
+def test_cross_dataset_filters_preserve_dict_queries_against_string_index(angular_model: Encoder) -> None:
+    """Keep dictionary records in both groups returned by each cross-dataset filter."""
+    semhash = SemHash.from_records(["A"], model=angular_model, ann_backend="basic")
+    records = [{"id": i, "text": text} for i, text in enumerate("ABC")]
+
+    outliers = semhash.filter_outliers(records, outlier_percentage=0.25)
+    representatives = semhash.find_representative(records, selection_size=1)
+
+    assert outliers.selected == records[:2]
+    assert outliers.filtered == records[2:]
+    assert representatives.selected == records[:1]
+    assert representatives.filtered == records[1:]
+
+
 @pytest.mark.parametrize("backend", ["basic", "usearch"])
 def test_cross_dataset_reports_one_canonical(angular_model: Encoder, backend: str) -> None:
     """Report the best reference record, not every near match or exact copy."""
