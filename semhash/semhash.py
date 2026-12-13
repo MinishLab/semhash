@@ -24,6 +24,7 @@ from semhash.records import (
 from semhash.utils import (
     Encoder,
     Record,
+    as_embedding_array,
     compute_candidate_limit,
     featurize,
     normalize,
@@ -146,7 +147,7 @@ class SemHash(Generic[Record]):
             else:
                 items[item_idx].append(record)
 
-        deduplicated_embeddings = embeddings[keep_embedding_indices]
+        deduplicated_embeddings = as_embedding_array(embeddings[keep_embedding_indices])
 
         index = Index.from_vectors_and_items(
             vectors=deduplicated_embeddings, items=items, backend_type=ann_backend, **kwargs
