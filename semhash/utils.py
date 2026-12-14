@@ -122,6 +122,12 @@ def compute_candidate_limit(
     return limit
 
 
+def as_embedding_array(embeddings: np.ndarray) -> np.ndarray:
+    """Promote half precision before either the index or exact rescoring squares values for cosine norms."""
+    vectors = np.asarray(embeddings)
+    return vectors.astype(np.float32) if vectors.dtype == np.float16 else vectors
+
+
 def featurize(
     records: Sequence[dict[str, Any]],
     columns: Sequence[str],
@@ -153,7 +159,7 @@ def featurize(
                 f"If encoding non-text data, provide a compatible encoder via the `model` parameter. "
                 f"See the SemHash documentation for more info."
             ) from e
-        embeddings_per_col.append(np.asarray(col_emb))
+        embeddings_per_col.append(as_embedding_array(col_emb))
 
     return np.concatenate(embeddings_per_col, axis=1)
 

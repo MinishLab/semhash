@@ -551,3 +551,24 @@ def test_array_shapes_are_not_exact_duplicates(backend: str) -> None:
     result = reference.deduplicate([portrait, square_copy], threshold=0.9)
     assert [r["id"] for r in result.selected] == [1]
     assert [(d.record["id"], d.duplicate_of["id"], d.exact) for d in result.filtered] == [(2, 0, True)]
+
+
+@pytest.mark.parametrize("backend", ["basic", "usearch"])
+def test_half_precision_embeddings_keep_cosine_matches(backend: str) -> None:
+    """Computing the norm of [300, 400] in float16 overflows even though both values are finite."""
+
+    class HalfEncoder:
+        def encode(self, inputs: Sequence[Any] | Any) -> np.ndarray:
+            return np.tile(np.array([300, 400], dtype=np.float16), (len(inputs), 1))
+
+    model = HalfEncoder()
+    records = ["first", "second"]
+    semhash = SemHash.from_embeddings(model.encode(records), records, model=model, ann_backend=backend)
+
+    result = semhash.self_deduplicate()
+    assert result.selected == ["first"]
+    assert result.filtered[0].score == pytest.approx(1.0)
+
+    query = semhash.deduplicate(["third"])
+    assert query.selected == []
+    assert query.filtered[0].score == pytest.approx(1.0)
