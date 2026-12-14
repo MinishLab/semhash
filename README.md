@@ -1,7 +1,10 @@
 
 
 <h2 align="center">
-  <img width="30%" alt="SemHash logo" src="assets/images/semhash_logo_v2.png"><br/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MinishLab/semhash/main/assets/images/semhash_logo_dark.png">
+    <img width="38%" alt="SemHash logo" src="https://raw.githubusercontent.com/MinishLab/semhash/main/assets/images/semhash_logo_light.png">
+  </picture><br/>
   Fast Multimodal Semantic Deduplication & Filtering
 </h2>
 
