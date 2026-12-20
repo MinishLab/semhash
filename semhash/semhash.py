@@ -341,7 +341,7 @@ class SemHash(Generic[Record]):
         :return: A FilterResult where 'selected' contains the inliers and 'filtered' contains the outliers.
         :raises ValueError: If outlier_percentage is not between 0 and 1.
         """
-        if outlier_percentage < 0.0 or outlier_percentage > 1.0:
+        if not (0.0 <= outlier_percentage <= 1.0):
             raise ValueError("outlier_percentage must be between 0 and 1")
         ranking, _ = self._rank_by_average_similarity(records)
         result = self._split_into_outliers(ranking, outlier_percentage)
@@ -361,7 +361,7 @@ class SemHash(Generic[Record]):
         :return: A FilterResult where 'selected' contains the inliers and 'filtered' contains the outliers.
         :raises ValueError: If outlier_percentage is not between 0 and 1.
         """
-        if outlier_percentage < 0.0 or outlier_percentage > 1.0:
+        if not (0.0 <= outlier_percentage <= 1.0):
             raise ValueError("outlier_percentage must be between 0 and 1")
         ranking, _ = self._self_rank_by_average_similarity()
         # Exact copies share the score of their group, so every fitted record is returned.

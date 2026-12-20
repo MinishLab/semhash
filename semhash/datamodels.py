@@ -129,15 +129,18 @@ class DeduplicationResult(Generic[Record]):
 
         :param n: The number of least similar pairs to return.
         :return: A list of tuples consisting of (original_record, duplicate_record, score).
+        :raises ValueError: If n is negative.
         """
+        if n < 0:
+            raise ValueError("n must be non-negative.")
         all_pairs = [(dup.record, dup.duplicate_of, dup.score) for dup in self.filtered]
         sorted_pairs = sorted(all_pairs, key=lambda x: x[2])  # Sort by score
         return sorted_pairs[:n]
 
     def rethreshold(self, threshold: float) -> None:
         """Rethreshold the duplicates."""
-        if self.threshold > threshold:
-            raise ValueError("Threshold is smaller than the given value.")
+        if not (threshold >= self.threshold):
+            raise ValueError("Threshold must be a number greater than or equal to the current threshold.")
         # Invalidate cached property before modifying data
         self.__dict__.pop("selected_with_duplicates", None)
         if (inputs := self._selection_inputs) is not None:
