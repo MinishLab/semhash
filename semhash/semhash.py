@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from fractions import Fraction
 from math import ceil
 from typing import Any, Generic, Literal
 
@@ -389,7 +390,8 @@ class SemHash(Generic[Record]):
         :param outlier_percentage: The percentage (between 0 and 1) of records to consider outliers.
         :return: A FilterResult where 'selected' contains the inliers and 'filtered' contains the outliers.
         """
-        inlier_count = len(ranking.selected) - ceil(len(ranking.selected) * outlier_percentage)
+        # Keep decimal boundaries exact: 100 * 0.07 is slightly above 7 as a float.
+        inlier_count = len(ranking.selected) - ceil(len(ranking.selected) * Fraction(str(outlier_percentage)))
         return FilterResult(
             selected=ranking.selected[:inlier_count],
             filtered=ranking.selected[inlier_count:],
