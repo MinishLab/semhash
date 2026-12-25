@@ -218,6 +218,24 @@ def test_filter_outliers(model: Encoder, train_texts: list[str], test_texts: lis
         semhash.filter_outliers(records=test_texts, outlier_percentage=1.5)
 
 
+@pytest.mark.parametrize("self_filter", [False, True])
+@pytest.mark.parametrize(("percentage", "expected_count"), [(0.07, 7), (0.071, 8)])
+def test_filter_outliers_rounds_only_fractional_counts(
+    model: Encoder, train_texts: list[str], self_filter: bool, percentage: float, expected_count: int
+) -> None:
+    """Exact percentage boundaries do not remove an extra record."""
+    records = train_texts * 5
+    semhash = SemHash.from_records(records, model=model)
+
+    if self_filter:
+        result = semhash.self_filter_outliers(outlier_percentage=percentage)
+    else:
+        result = semhash.filter_outliers(records, outlier_percentage=percentage)
+
+    assert len(result.filtered) == expected_count
+    assert len(result.selected) + len(result.filtered) == 100
+
+
 def test_self_filter_outliers(model: Encoder, train_texts: list[str]) -> None:
     """Test the self_filter_outliers method."""
     semhash = SemHash.from_records(records=train_texts, model=model)
