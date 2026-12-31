@@ -60,6 +60,23 @@ def test_multi_dataset_deduplication(model: Encoder) -> None:
     assert deduplicated_texts == []
 
 
+@pytest.mark.parametrize("precomputed", [False, True])
+def test_fitted_columns_survive_caller_list_reuse(model: Encoder, precomputed: bool) -> None:
+    """Exact matches must use the columns that were used to fit the index."""
+    records = [{"text": "apple", "id": "1"}, {"text": "banana", "id": "2"}]
+    columns = ["text"]
+    if precomputed:
+        embeddings = model.encode(["apple", "banana"])
+        semhash = SemHash.from_embeddings(embeddings, records, columns=columns, model=model)
+    else:
+        semhash = SemHash.from_records(records, columns=columns, model=model)
+
+    columns[0] = "id"
+    result = semhash.deduplicate([{"text": "apple", "id": "2"}])
+    assert result.filtered[0].exact
+    assert result.filtered[0].duplicate_of == records[0]
+
+
 def test_single_dataset_deduplication_multicolumn(model: Encoder) -> None:
     """Test single dataset deduplication with multi-column records."""
     records = [

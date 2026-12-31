@@ -45,7 +45,8 @@ class SemHash(Generic[Record]):
         """
         self.index = index
         self.model = model
-        self.columns = columns
+        # Queries must use the same columns and order as the fitted vectors.
+        self.columns = tuple(columns)
         self._was_string = was_string
         self._ranking_cache: tuple[FilterResult, np.ndarray] | None = None
 
