@@ -287,7 +287,12 @@ class SemHash(Generic[Record]):
         :param diversity: Trade-off between diversity (1.0) and relevance (0.0). Default is 0.5.
         :param strategy: Diversification strategy (MMR, MSD, DPP, COVER, SSD). Default is MMR.
         :return: A FilterResult with the diversified candidates.
+        :raises ValueError: If selection_size or candidate_limit is negative.
         """
+        if selection_size < 0:
+            raise ValueError("selection_size must be non-negative.")
+        if candidate_limit != "auto" and candidate_limit < 0:
+            raise ValueError("candidate_limit must be non-negative or 'auto'.")
         ranking, embeddings = self._rank_by_average_similarity(records)
         if candidate_limit == "auto":
             candidate_limit = compute_candidate_limit(total=len(ranking.selected), selection_size=selection_size)
@@ -316,7 +321,12 @@ class SemHash(Generic[Record]):
         :param diversity: Trade-off between diversity (1.0) and relevance (0.0). Default is 0.5.
         :param strategy: Diversification strategy (MMR, MSD, DPP, COVER, SSD). Default is MMR.
         :return: A FilterResult with the diversified representatives.
+        :raises ValueError: If selection_size or candidate_limit is negative.
         """
+        if selection_size < 0:
+            raise ValueError("selection_size must be non-negative.")
+        if candidate_limit != "auto" and candidate_limit < 0:
+            raise ValueError("candidate_limit must be non-negative or 'auto'.")
         ranking, embeddings = self._self_rank_by_average_similarity()
         if candidate_limit == "auto":
             candidate_limit = compute_candidate_limit(total=len(ranking.selected), selection_size=selection_size)
@@ -472,17 +482,22 @@ class SemHash(Generic[Record]):
         strategy: Strategy | str = Strategy.MMR,
     ) -> FilterResult:
         """Diversify top candidates using the specified strategy."""
+        if selection_size < 0:
+            raise ValueError("selection_size must be non-negative.")
+        if candidate_limit < 0:
+            raise ValueError("candidate_limit must be non-negative.")
         candidates = ranked_results.selected[:candidate_limit]
         relevance = ranked_results.scores_selected[:candidate_limit]
 
         if not candidates:
             return FilterResult(selected=[], filtered=[], scores_selected=[], scores_filtered=[])
 
+        normalized_strategy = strategy.lower() if isinstance(strategy, str) else strategy
         result = diversify(
             embeddings=ranked_embeddings[:candidate_limit],
             scores=np.array(relevance),
             k=selection_size,
-            strategy=strategy,
+            strategy=normalized_strategy,
             diversity=diversity,
         )
 
