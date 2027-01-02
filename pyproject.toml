@@ -1,11 +1,15 @@
 [project]
 name = "semhash"
 description = "Fast Multimodal Semantic Deduplication & Filtering"
-authors = [{name = "Thomas van Dongen", email = "thomasvdongen@proton.me"}, { name = "Stéphan Tulkens", email = "stephantul@gmail.com"}]
-readme = { file = "README.md", content-type = "text/markdown" }
-dynamic = ["version"]
-license = { file = "LICENSE" }
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [
+    { name = "Thomas van Dongen", email = "thomasvdongen@proton.me" },
+    { name = "Stéphan Tulkens", email = "stephantul@gmail.com" },
+]
+dynamic = ["version"]
 
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -13,11 +17,12 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Natural Language :: English",
 ]
 
@@ -25,34 +30,41 @@ dependencies = [
     "model2vec>=0.11.0,<0.12.0",
     "vicinity[usearch]>=0.5.0,<0.6",
     "frozendict",
+    "numpy",
     "pyversity",
 ]
-
-[build-system]
-requires = ["setuptools>=64", "setuptools_scm>=8"]
-build-backend = "setuptools.build_meta"
-
-[project.optional-dependencies]
-dev = [
-    "black",
-    "ipython",
-    "mypy",
-    "pre-commit",
-    "pytest",
-    "pytest-coverage",
-    "ruff",
-]
-
 
 [project.urls]
 "Homepage" = "https://github.com/MinishLab"
 "Bug Reports" = "https://github.com/MinishLab/semhash/issues"
 "Source" = "https://github.com/MinishLab/semhash"
 
+[dependency-groups]
+dev = [
+    "ipython",
+    "mypy",
+    "pre-commit",
+    "pydoclint",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["semhash"]
+
+[tool.setuptools.package-data]
+semhash = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "semhash.version.__version__" }
+
 [tool.ruff]
-exclude = [".venv/"]
 line-length = 120
-target-version = "py310"
 
 [tool.ruff.lint]
 select = [
@@ -62,6 +74,8 @@ select = [
     "C90",
     # Pydocstyle: Enforce docstrings
     "D",
+    # Remove unused imports
+    "F",
     # Isort: Enforce import order
     "I",
     # Numpy: Enforce numpy style
@@ -70,12 +84,10 @@ select = [
     "T20",
 ]
 ignore = [
-    # Allow self and cls to be untyped, and allow Any type
-    "ANN101", "ANN102", "ANN401",
+    # Allow Any type
+    "ANN401",
     # Pydocstyle ignores
     "D100", "D101", "D104", "D203", "D212", "D401",
-    # Allow use of f-strings in logging
-    "G004"
 ]
 
 [tool.pydoclint]
@@ -90,19 +102,6 @@ require-return-section-when-returning-nothing = false
 python_version = "3.10"
 warn_unused_configs = true
 ignore_missing_imports = true
-
-[tool.setuptools]
-packages = ["semhash"]
-license-files = []
-
-[tool.setuptools.package-data]
-semhash = ["py.typed"]
-
-[tool.setuptools_scm]
-# can be empty if no extra settings are needed, presence enables setuptools_scm
-
-[tool.setuptools.dynamic]
-version = {attr = "semhash.version.__version__"}
 
 [tool.uv]
 exclude-newer = "1 week"
