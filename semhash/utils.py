@@ -12,6 +12,7 @@ Neighbors: TypeAlias = tuple[np.ndarray, np.ndarray]
 
 NEIGHBORS_PER_QUERY = 100
 MAX_NEIGHBORS = 1000
+MAX_THRESHOLD = 1 - 1e-5
 
 
 class Encoder(Protocol):

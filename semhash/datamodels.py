@@ -10,7 +10,7 @@ from typing import Generic
 import numpy as np
 from frozendict import frozendict
 
-from semhash.utils import DuplicateList, Neighbors, Record, select_canonicals, to_frozendict
+from semhash.utils import MAX_THRESHOLD, DuplicateList, Neighbors, Record, select_canonicals, to_frozendict
 
 
 @dataclass
@@ -138,6 +138,7 @@ class DeduplicationResult(Generic[Record]):
         """Rethreshold the duplicates."""
         if self.threshold > threshold:
             raise ValueError("Threshold is smaller than the given value.")
+        threshold = min(threshold, MAX_THRESHOLD)
         # Invalidate cached property before modifying data
         self.__dict__.pop("selected_with_duplicates", None)
         if (inputs := self._selection_inputs) is not None:
