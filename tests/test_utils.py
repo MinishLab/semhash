@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 from frozendict import frozendict
+from PIL import Image
 
 from semhash.records import prepare_records, remove_exact_duplicates
 from semhash.utils import Encoder, coerce_value, compute_candidate_limit, featurize, make_hashable, to_frozendict
@@ -69,6 +70,27 @@ def test_make_hashable_preserves_array_structure() -> None:
     # Memory layout does not change the logical array content.
     assert make_hashable(square) == make_hashable(square.copy())
     assert make_hashable(square) == make_hashable(np.asfortranarray(square))
+
+
+def test_make_hashable_preserves_image_structure() -> None:
+    """Exact image matches require equal size, mode, palette and transparency as well as equal bytes."""
+    image = Image.new("P", (2, 3))
+    image.putpalette([255, 0, 0])
+    assert make_hashable(image) == make_hashable(image.copy())
+
+    resized = Image.new("P", (3, 2))
+    resized.putpalette([255, 0, 0])
+    recolored = image.copy()
+    recolored.putpalette([0, 0, 255])
+    translucent = image.copy()
+    translucent.putpalette([255, 0, 0, 10], "RGBA")
+    transparent = image.copy()
+    transparent.info["transparency"] = 0
+    grayscale = Image.new("L", (2, 3))
+
+    for other in (resized, recolored, translucent, transparent, grayscale):
+        assert image.tobytes() == other.tobytes()
+        assert make_hashable(image) != make_hashable(other)
 
 
 def test_to_frozendict() -> None:

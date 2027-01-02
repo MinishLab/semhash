@@ -43,6 +43,7 @@ dependencies = [
 dev = [
     "ipython",
     "mypy",
+    "pillow",
     "pre-commit",
     "pydoclint",
     "pytest",
