@@ -116,7 +116,7 @@ def prepare_records(
     if len(records) == 0:
         raise ValueError("records must not be empty")
 
-    if not columns and isinstance(records[0], dict):
+    if (columns is None or len(columns) == 0) and isinstance(records[0], dict):
         raise ValueError("Columns must be specified when passing dictionaries.")
 
     # String path: convert to dicts with "text" column
