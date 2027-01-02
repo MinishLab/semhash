@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 from frozendict import frozendict
 
+from semhash import SemHash
 from semhash.records import prepare_records, remove_exact_duplicates
 from semhash.utils import Encoder, coerce_value, compute_candidate_limit, featurize, make_hashable, to_frozendict
 
@@ -99,6 +100,19 @@ def test_compute_candidate_limit() -> None:
     assert compute_candidate_limit(20000, 10) == 1000
     # Selection size larger than fraction
     assert compute_candidate_limit(100, 50) == 100
+    # Selection size larger than max_candidates (must still cover selection_size, capped at total)
+    assert compute_candidate_limit(2000, 1200) == 1200
+    assert compute_candidate_limit(1100, 1500) == 1100
+    # Fraction above max_candidates still caps at max_candidates when selection_size is smaller
+    assert compute_candidate_limit(2000, 10, fraction=0.8) == 1000
+
+
+def test_self_find_representative_auto_limit_covers_selection_size(model: Encoder) -> None:
+    """Auto candidate_limit must not cap the pool below selection_size when selection_size > max_candidates."""
+    texts = [f"word_{i}" for i in range(1050)]
+    semhash = SemHash.from_records(texts, model=model)
+    result = semhash.self_find_representative(selection_size=1020)
+    assert len(result.selected) == 1020
 
 
 def test_featurize(model: Encoder) -> None:

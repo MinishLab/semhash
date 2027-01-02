@@ -117,8 +117,8 @@ def compute_candidate_limit(
     limit = max(limit, selection_size)
     # 3) enforce lower bound
     limit = max(limit, min_candidates)
-    # 4) enforce upper bound (and never exceed the dataset)
-    limit = min(limit, max_candidates, total)
+    # 4) enforce upper bound (never below selection_size and never above total)
+    limit = min(limit, max(max_candidates, selection_size), total)
     return limit
 
 
