@@ -108,17 +108,17 @@ def compute_candidate_limit(
     :param selection_size: Number of representatives to select.
     :param fraction: Fraction of total records to consider as candidates.
     :param min_candidates: Minimum number of candidates.
-    :param max_candidates: Maximum number of candidates.
+    :param max_candidates: Maximum number of candidates, unless selection_size is larger.
     :return: Computed candidate limit.
     """
     # 1) fraction of total
     limit = int(total * fraction)
-    # 2) ensure enough to pick selection_size
+    # 2) enforce lower and upper bound
+    limit = min(max(limit, min_candidates), max_candidates)
+    # 3) ensure enough to pick selection_size
     limit = max(limit, selection_size)
-    # 3) enforce lower bound
-    limit = max(limit, min_candidates)
-    # 4) enforce upper bound (and never exceed the dataset)
-    limit = min(limit, max_candidates, total)
+    # 4) never exceed the dataset
+    limit = min(limit, total)
     return limit
 
 

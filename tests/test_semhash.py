@@ -297,6 +297,15 @@ def test_from_embeddings(model: Encoder, train_texts: list[str]) -> None:
     assert semhash.index.vectors.tolist() == [[0.0], [1.0], [3.0]]
 
 
+def test_empty_columns_raise(model: Encoder) -> None:
+    """Test that empty columns are rejected for dictionary records."""
+    records = [{"text": "apple"}, {"text": "banana"}]
+    with pytest.raises(ValueError, match="Columns must be specified"):
+        SemHash.from_records(records, columns=[], model=model)
+    with pytest.raises(ValueError, match="Columns must be specified"):
+        SemHash.from_embeddings(np.eye(2, dtype=np.float32), records, model=model, columns=[])
+
+
 def test_from_records_edge_cases(model: Encoder) -> None:
     """Test from_records edge cases: coercion, order preservation, None rejection."""
     # Coerces non-string dict values to strings
