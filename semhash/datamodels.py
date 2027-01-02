@@ -5,7 +5,7 @@ from collections import defaultdict
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import Generic
+from typing import Any, Generic
 
 import numpy as np
 from frozendict import frozendict
@@ -166,24 +166,37 @@ class DeduplicationResult(Generic[Record]):
                 and a list of its duplicates with their similarity scores.
         """
 
-        def _to_hashable(record: Record) -> frozendict[str, str] | str:
+        def _to_hashable(record: Record, columns: set[str]) -> frozendict[str, Any] | str:
             """Convert a record to a hashable representation."""
-            if isinstance(record, dict) and self.columns is not None:
+            if isinstance(record, dict):
                 # Convert dict to frozendict for immutability and hashability
-                return to_frozendict(record, set(self.columns))
+                return to_frozendict(record, columns)
             return str(record)
 
-        # Build a mapping from original-record  to  [(duplicate, score), …]
-        buckets: defaultdict[Hashable, DuplicateList] = defaultdict(list)
-        for duplicate_record in self.filtered:
-            buckets[_to_hashable(duplicate_record.duplicate_of)].append(
-                (duplicate_record.record, duplicate_record.score)
-            )
+        result = [SelectedWithDuplicates(record=selected, duplicates=[]) for selected in self.selected]
+        # Match by object identity first so records sharing column values never receive each other's duplicates.
+        by_id = {id(item.record): item.duplicates for item in result}
+        column_set = set(self.columns) if self.columns is not None else None
+        by_full_key: dict[Hashable, list[DuplicateList]] = defaultdict(list)
+        by_col_key: dict[Hashable, list[DuplicateList]] = defaultdict(list)
+        for item in result:
+            full_cols: set[str] = set(item.record) if isinstance(item.record, dict) else set()
+            col_cols = column_set if column_set is not None else full_cols
+            by_full_key[_to_hashable(item.record, full_cols)].append(item.duplicates)
+            by_col_key[_to_hashable(item.record, col_cols)].append(item.duplicates)
 
-        result: list[SelectedWithDuplicates[Record]] = []
-        for selected in self.selected:
-            # Preserve occurrences, even when multiple input records have identical values.
-            result.append(SelectedWithDuplicates(record=selected, duplicates=buckets.get(_to_hashable(selected), [])))
+        for duplicate_record in self.filtered:
+            if (target := by_id.get(id(duplicate_record.duplicate_of))) is not None:
+                target.append((duplicate_record.record, duplicate_record.score))
+                continue
+            dup = duplicate_record.duplicate_of
+            dup_full_cols: set[str] = set(dup) if isinstance(dup, dict) else set()
+            full_key = _to_hashable(dup, dup_full_cols)
+            col_key = _to_hashable(dup, column_set) if column_set is not None else full_key
+            if full_targets := by_full_key.get(full_key):
+                full_targets[0].append((duplicate_record.record, duplicate_record.score))
+            elif col_targets := by_col_key.get(col_key):
+                col_targets[0].append((duplicate_record.record, duplicate_record.score))
 
         return result
 

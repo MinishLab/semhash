@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from semhash.datamodels import DeduplicationResult, DuplicateRecord, FilterResult, SelectedWithDuplicates
@@ -179,6 +180,70 @@ def test_selected_with_duplicates_preserves_occurrences() -> None:
     # Should keep the kept record unchanged
     assert selected_record == selected
     assert duplicate_list == [(filtered, 0.95), (filtered, 0.90)]
+
+
+def test_selected_with_duplicates_distinct_selected_sharing_columns() -> None:
+    """Duplicates attach only to their matching selected record and never share mutable lists."""
+    first = {"id": 0, "text": "same"}
+    second = {"id": 1, "text": "same"}
+    dup_first = {"id": 2, "text": "same"}
+    dup_second = {"id": 3, "text": "same"}
+
+    d = DeduplicationResult(
+        selected=[first, second],
+        filtered=[
+            DuplicateRecord(dup_first, exact=False, duplicate_of=first, score=0.95),
+            DuplicateRecord(dup_second, exact=False, duplicate_of=second, score=0.90),
+        ],
+        threshold=0.9,
+        columns=["text"],
+    )
+
+    items = d.selected_with_duplicates
+    assert items == [
+        SelectedWithDuplicates(record=first, duplicates=[(dup_first, 0.95)]),
+        SelectedWithDuplicates(record=second, duplicates=[(dup_second, 0.90)]),
+    ]
+    assert items[0].duplicates is not items[1].duplicates
+
+
+def test_selected_with_duplicates_value_copy_fallbacks() -> None:
+    """Value-equal duplicate_of copies match by full record first, then by columns, without array truncation collisions."""
+    a1 = np.ones(2000, dtype=np.uint16)
+    a2 = np.ones(2000, dtype=np.uint16)
+    a2[1000] = 2
+    a3 = np.ones(2000, dtype=np.uint16)
+    a3[1000] = 3
+
+    # columns=None with large NumPy arrays (>1000 elements) whose repr() truncates middle values
+    d_arrays = DeduplicationResult(
+        selected=[{"img": a1}, {"img": a2}],
+        filtered=[DuplicateRecord({"img": a3}, exact=False, duplicate_of={"img": a1.copy()}, score=0.95)],
+        threshold=0.9,
+    )
+    assert d_arrays.selected_with_duplicates == [
+        SelectedWithDuplicates(record={"img": a1}, duplicates=[({"img": a3}, 0.95)]),
+        SelectedWithDuplicates(record={"img": a2}, duplicates=[]),
+    ]
+
+    # Full-record match distinguishes non-column fields; column-only match falls back to columns
+    selected_full = {"id": 0, "text": "hello"}
+    dup_by_full = {"id": 1, "text": "hello"}
+    dup_by_col = {"id": 2, "text": "hello"}
+    unmatched = {"id": 3, "text": "other"}
+    d_dicts = DeduplicationResult(
+        selected=[selected_full],
+        filtered=[
+            DuplicateRecord(dup_by_full, exact=False, duplicate_of={"id": 0, "text": "hello"}, score=0.92),
+            DuplicateRecord(dup_by_col, exact=False, duplicate_of={"text": "hello"}, score=0.88),
+            DuplicateRecord(unmatched, exact=False, duplicate_of="hello", score=0.85),
+        ],
+        threshold=0.85,
+        columns=["text"],
+    )
+    assert d_dicts.selected_with_duplicates == [
+        SelectedWithDuplicates(record=selected_full, duplicates=[(dup_by_full, 0.92), (dup_by_col, 0.88)])
+    ]
 
 
 def test_selected_with_duplicates_caching() -> None:
