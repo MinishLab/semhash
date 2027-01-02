@@ -102,6 +102,8 @@ filtered_images = semhash.self_filter_outliers().selected
 representative_images = semhash.self_find_representative().selected
 ```
 
+Note: using PIL images requires Pillow 9.1 or later.
+
 ### Cross-Dataset Deduplication, Filtering & Representative Sampling
 
 Deduplicate across two datasets, filter outliers, and find representative samples (e.g., eliminating train/test leakage):

@@ -3,6 +3,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from PIL import Image
 
 from semhash import SemHash
 from semhash.datamodels import FilterResult
@@ -611,3 +612,23 @@ def test_array_shapes_are_not_exact_duplicates(backend: str) -> None:
     result = reference.deduplicate([portrait, square_copy], threshold=0.9)
     assert [r["id"] for r in result.selected] == [1]
     assert [(d.record["id"], d.duplicate_of["id"], d.exact) for d in result.filtered] == [(2, 0, True)]
+
+
+def test_palette_swapped_images_are_not_exact_duplicates() -> None:
+    """Images that differ only in palette are kept, while true copies are removed."""
+
+    class MeanColorEncoder:
+        def encode(self, inputs: Sequence[Any] | Any, /) -> np.ndarray:
+            return np.stack([np.asarray(image.convert("RGB"), dtype=np.float32).mean(axis=(0, 1)) for image in inputs])
+
+    red = Image.new("P", (2, 2))
+    red.putpalette([255, 0, 0])
+    blue = red.copy()
+    blue.putpalette([0, 0, 255])
+    records = [{"image": red}, {"image": blue}, {"image": red.copy()}]
+
+    semhash = SemHash.from_records(records, columns=["image"], model=MeanColorEncoder())
+    result = semhash.self_deduplicate(threshold=0.9)
+
+    assert result.selected == records[:2]
+    assert len(result.filtered) == 1
