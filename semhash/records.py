@@ -109,12 +109,15 @@ def prepare_records(
     :param columns: Columns to use if records are dictionaries.
     :return: Tuple of (dict_records, columns, was_string).
     :raises ValueError: If records are empty.
-    :raises ValueError: If columns are not provided for dictionary records.
+    :raises ValueError: If columns are missing or empty for dictionary records.
     :raises ValueError: If dict record contains None values.
-    :raises ValueError: If records are not homogeneous (mixed strings and dicts).
+    :raises ValueError: If records are not homogeneous strings or dicts.
     """
     if len(records) == 0:
         raise ValueError("records must not be empty")
+
+    if not isinstance(records[0], (str, dict)):
+        raise ValueError("All records must be strings or dicts.")
 
     if columns is None and isinstance(records[0], dict):
         raise ValueError("Columns must be specified when passing dictionaries.")
@@ -131,6 +134,8 @@ def prepare_records(
         if not all(isinstance(r, dict) for r in records):
             raise ValueError("All records must be dicts when the first record is a dict.")
         assert columns is not None
+        if len(columns) == 0:
+            raise ValueError("columns must not be empty")
 
         # Records are returned unchanged; values are only coerced when embedding and hashing them.
         dict_records = list(records)  # type: ignore[arg-type]
