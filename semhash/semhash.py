@@ -110,10 +110,8 @@ class SemHash(Generic[Record]):
         :param ann_backend: (Optional) The ANN backend to use. Defaults to Backend.USEARCH.
         :param **kwargs: Any additional keyword arguments to pass to the Vicinity index.
         :return: A SemHash instance with a fitted vicinity index.
-        :raises ValueError: If records are empty.
-        :raises ValueError: If the number of embeddings doesn't match the number of records.
-        :raises ValueError: If embeddings is not a 2D array.
-        :raises ValueError: If columns are not provided for dictionary records.
+        :raises ValueError: If records are empty, if embeddings is not a 2D array, if the number of embeddings
+            doesn't match the number of records, or if columns are not provided for dictionary records.
         """
         if len(records) == 0:
             raise ValueError("records must not be empty")
@@ -244,10 +242,8 @@ class SemHash(Generic[Record]):
 
         :param records: The records to validate.
         :return: The records as a list of dictionaries.
-        :raises ValueError: If records are empty.
-        :raises ValueError: If the records are strings but were not originally strings.
-        :raises ValueError: If the records are not all strings or all dictionaries.
-        :raises ValueError: If dict record contains None values.
+        :raises ValueError: If records are empty, if they are strings but were not originally strings, if they are
+            not all strings or all dictionaries, or if a dict record contains None values.
         """
         if len(records) == 0:
             raise ValueError("records must not be empty")

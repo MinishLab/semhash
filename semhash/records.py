@@ -88,8 +88,7 @@ def validate_columns(records: Sequence[dict[str, Any]], columns: Sequence[str]) 
 
     :param records: The records to check.
     :param columns: The columns that must be present.
-    :raises ValueError: If a column is missing from a record.
-    :raises ValueError: If a column has a None value in a record.
+    :raises ValueError: If a column is missing from a record or has a None value.
     """
     for record in records:
         for column in columns:
@@ -108,10 +107,8 @@ def prepare_records(
     :param records: A list of records (strings or dictionaries).
     :param columns: Columns to use if records are dictionaries.
     :return: Tuple of (dict_records, columns, was_string).
-    :raises ValueError: If records are empty.
-    :raises ValueError: If columns are not provided for dictionary records.
-    :raises ValueError: If dict record contains None values.
-    :raises ValueError: If records are not homogeneous (mixed strings and dicts).
+    :raises ValueError: If records are empty or not homogeneous (mixed strings and dicts), if columns are not
+        provided for dictionary records, or if a dict record contains None values.
     """
     if len(records) == 0:
         raise ValueError("records must not be empty")

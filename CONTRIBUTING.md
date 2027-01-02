@@ -52,7 +52,7 @@ Before opening a PR:
 
 - [ ] Link to an existing issue that a maintainer has confirmed (e.g. `Closes #123`). PRs without one will be closed
 - [ ] Run `make test` and confirm all tests pass
-- [ ] Run `make fix` to run all formatting, linting and type checks
+- [ ] Run `make pre-commit` to run all formatting, linting and type checks
 - [ ] If you added behaviour, add or update tests
 - [ ] If you changed a public API, update the docstrings
 - [ ] Keep the diff focused (one logical change per PR)
