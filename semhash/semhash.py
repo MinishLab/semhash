@@ -286,7 +286,7 @@ class SemHash(Generic[Record]):
         :param diversity: Trade-off between diversity (1.0) and relevance (0.0). Default is 0.5.
         :param strategy: Diversification strategy, as a pyversity Strategy or one of "mmr", "msd", "dpp", "cover" or
             "ssd". Default is Strategy.MMR.
-        :return: A FilterResult with the diversified candidates.
+        :return: A FilterResult where 'selected' contains the representatives and 'filtered' all other records.
         """
         ranking, embeddings = self._rank_by_average_similarity(records)
         if candidate_limit == "auto":
@@ -316,15 +316,27 @@ class SemHash(Generic[Record]):
         :param diversity: Trade-off between diversity (1.0) and relevance (0.0). Default is 0.5.
         :param strategy: Diversification strategy, as a pyversity Strategy or one of "mmr", "msd", "dpp", "cover" or
             "ssd". Default is Strategy.MMR.
-        :return: A FilterResult with the diversified representatives.
+        :return: A FilterResult where 'selected' contains the representatives and 'filtered' all other records,
+            including exact copies of the representatives.
         """
         ranking, embeddings = self._self_rank_by_average_similarity()
         if candidate_limit == "auto":
             candidate_limit = compute_candidate_limit(total=len(ranking.selected), selection_size=selection_size)
-        return self._to_output(
-            self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy),
-            was_string=self._was_string,
+        result = self._diversify(ranking, embeddings, candidate_limit, selection_size, diversity, strategy)
+        selected_ids = {id(record) for record in result.selected}
+        groups = {id(group[0]): group for group in self.index.items}
+        filtered = [
+            (record, score)
+            for first, score in zip(ranking.selected, ranking.scores_selected)
+            for record in (groups[id(first)][1:] if id(first) in selected_ids else groups[id(first)])
+        ]
+        result = FilterResult(
+            selected=result.selected,
+            filtered=[record for record, _ in filtered],
+            scores_selected=result.scores_selected,
+            scores_filtered=[score for _, score in filtered],
         )
+        return self._to_output(result, was_string=self._was_string)
 
     def filter_outliers(
         self,
@@ -477,7 +489,12 @@ class SemHash(Generic[Record]):
         relevance = ranked_results.scores_selected[:candidate_limit]
 
         if not candidates:
-            return FilterResult(selected=[], filtered=[], scores_selected=[], scores_filtered=[])
+            return FilterResult(
+                selected=[],
+                filtered=list(ranked_results.selected),
+                scores_selected=[],
+                scores_filtered=list(ranked_results.scores_selected),
+            )
 
         result = diversify(
             embeddings=ranked_embeddings[:candidate_limit],
@@ -490,7 +507,7 @@ class SemHash(Generic[Record]):
         selected_set = set(result.indices)
         return FilterResult(
             selected=[candidates[i] for i in result.indices],
-            filtered=[rec for i, rec in enumerate(candidates) if i not in selected_set],
+            filtered=[rec for i, rec in enumerate(ranked_results.selected) if i not in selected_set],
             scores_selected=result.selection_scores.tolist(),
-            scores_filtered=[score for i, score in enumerate(relevance) if i not in selected_set],
+            scores_filtered=[score for i, score in enumerate(ranked_results.scores_selected) if i not in selected_set],
         )

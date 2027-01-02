@@ -191,6 +191,31 @@ def test_find_representative(model: Encoder, train_texts: list[str], test_texts:
     assert len(result_auto.selected) == 3
 
 
+def test_self_find_representative_returns_all_records(model: Encoder, train_texts: list[str]) -> None:
+    """Records outside the candidate pool and exact copies are returned as filtered."""
+    records = train_texts * 2
+    semhash = SemHash.from_records(records=records, model=model)
+
+    result = semhash.self_find_representative(candidate_limit=5, selection_size=3)
+
+    assert len(result.selected) == 3
+    assert sorted(result.selected + result.filtered) == sorted(records)
+    assert len(result.scores_filtered) == len(result.filtered)
+    assert result.scores_filtered == sorted(result.scores_filtered, reverse=True)
+
+
+def test_find_representative_returns_all_records(model: Encoder, train_texts: list[str], test_texts: list[str]) -> None:
+    """Records outside the candidate pool are returned as filtered."""
+    semhash = SemHash.from_records(records=train_texts, model=model)
+
+    result = semhash.find_representative(records=test_texts, candidate_limit=5, selection_size=3)
+
+    assert len(result.selected) == 3
+    assert sorted(result.selected + result.filtered) == sorted(test_texts)
+    assert len(result.scores_filtered) == len(result.filtered)
+    assert result.scores_filtered == sorted(result.scores_filtered, reverse=True)
+
+
 def test_filter_outliers(model: Encoder, train_texts: list[str], test_texts: list[str]) -> None:
     """Test the filter_outliers method."""
     semhash = SemHash.from_records(records=train_texts, model=model)
@@ -261,9 +286,9 @@ def test__diversify() -> None:
     # Test empty candidates (candidate_limit=0)
     result_empty = semhash_instance._diversify(ranking, embeddings, candidate_limit=0, selection_size=2, diversity=0.5)
     assert result_empty.selected == []
-    assert result_empty.filtered == []
+    assert result_empty.filtered == records
     assert result_empty.scores_selected == []
-    assert result_empty.scores_filtered == []
+    assert result_empty.scores_filtered == scores
 
 
 def test_from_embeddings(model: Encoder, train_texts: list[str]) -> None:
