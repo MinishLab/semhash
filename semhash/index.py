@@ -74,15 +74,17 @@ class Index:
 
         :param vectors: The vectors to query.
         :param k: Maximum number of top-k records to keep.
-        :param vectors_are_in_index: Whether the vectors are in the index. If this is set to True, we retrieve k + 1
-            records, and do not consider the first one, as it is the query vector itself.
+        :param vectors_are_in_index: Whether the vectors are the indexed vectors, in index order. If this is set to
+            True, we retrieve k + 1 records, and exclude each query vector from its own results.
         :return: The query results. Each result is a tuple where the first element is the list of neighbor records,
                  and the second element is a NumPy array of cosine similarity scores.
         """
         results = []
-        offset = int(vectors_are_in_index)
-        for x, y in self.backend.query(vectors=vectors, k=k + offset):
-            # Convert returned distances to cosine similarities.
-            similarities = 1 - y[offset:]
-            results.append((x[offset:], similarities))
+        neighbors = self.backend.query(vectors=vectors, k=k + int(vectors_are_in_index))
+        for i, (vector, (indices, distances)) in enumerate(zip(vectors, neighbors)):
+            similarities = 1 - distances if vector.any() else np.zeros_like(distances)
+            if vectors_are_in_index:
+                is_other = indices != i
+                indices, similarities = indices[is_other][:k], similarities[is_other][:k]
+            results.append((indices, similarities))
         return results
