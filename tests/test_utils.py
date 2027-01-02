@@ -99,6 +99,10 @@ def test_compute_candidate_limit() -> None:
     assert compute_candidate_limit(20000, 10) == 1000
     # Selection size larger than fraction
     assert compute_candidate_limit(100, 50) == 100
+    # Selection size larger than max_candidates
+    assert compute_candidate_limit(2000, 1200) == 1200
+    # Selection size larger than max_candidates and total
+    assert compute_candidate_limit(1100, 1200) == 1100
 
 
 def test_featurize(model: Encoder) -> None:
