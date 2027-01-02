@@ -79,6 +79,26 @@ def test_rethreshold_exception() -> None:
     with pytest.raises(ValueError):
         d.rethreshold(0.6)
 
+    with pytest.raises(ValueError):
+        d.rethreshold(float("nan"))
+
+    # Failed rethreshold must leave the result untouched
+    assert d.threshold == 0.7
+    assert len(d.selected) == 3
+    assert len(d.filtered) == 2
+
+
+def test_get_least_similar_from_duplicates_negative_n() -> None:
+    """Test that a negative n raises ValueError instead of slicing from the end."""
+    d = DeduplicationResult(
+        ["a", "b"],
+        [DuplicateRecord("c", False, "a", 0.7), DuplicateRecord("d", False, "b", 0.8)],
+        0.7,
+    )
+    with pytest.raises(ValueError):
+        d.get_least_similar_from_duplicates(-1)
+    assert d.get_least_similar_from_duplicates(0) == []
+
 
 def test_selected_with_duplicates_strings() -> None:
     """Test selected_with_duplicates for strings."""
