@@ -543,6 +543,44 @@ def test_dense_cluster_beyond_neighbor_limit(angular_model: Encoder) -> None:
     assert result.selected == ["0", "1"]
 
 
+@pytest.fixture
+def case_insensitive_model() -> Encoder:
+    """Encode letters to random vectors that are identical for the upper and lower case of a letter."""
+
+    class CaseInsensitiveEncoder:
+        def encode(self, inputs: Sequence[Any] | Any, **kwargs: Any) -> np.ndarray:
+            vectors = np.random.default_rng(0).normal(size=(26, 4096)).astype(np.float32)
+            return np.stack([vectors[ord(text.lower()) - ord("a")] for text in inputs])
+
+    return CaseInsensitiveEncoder()
+
+
+def test_identical_embeddings_at_maximum_threshold(case_insensitive_model: Encoder) -> None:
+    """Test that distinct records with identical embeddings are duplicates at a threshold of 1.0."""
+    lower = list("abcdefghijklmnopqrstuvwxyz")
+    upper = [text.upper() for text in lower]
+
+    semhash = SemHash.from_records(lower + upper, model=case_insensitive_model, ann_backend="basic")
+    assert semhash.self_deduplicate(threshold=1.0).selected == lower
+    result = semhash.self_deduplicate(threshold=0.9)
+    result.rethreshold(1.0)
+    assert result.selected == lower
+
+    semhash = SemHash.from_records(lower, model=case_insensitive_model, ann_backend="basic")
+    assert semhash.deduplicate(upper, threshold=1.0).selected == []
+    result = semhash.deduplicate(upper, threshold=0.9)
+    result.rethreshold(1.0)
+    assert result.selected == []
+
+
+@pytest.mark.parametrize("backend", ["basic", "usearch"])
+def test_identical_embedding_of_single_record(case_insensitive_model: Encoder, backend: str) -> None:
+    """Test that both backends match an identical embedding at a threshold of 1.0."""
+    for text in "abcdefghijklmnopqrstuvwxyz":
+        semhash = SemHash.from_records([text], model=case_insensitive_model, ann_backend=backend)
+        assert semhash.deduplicate([text.upper()], threshold=1.0).selected == []
+
+
 def test_zero_vectors_are_not_near_duplicates(model: Encoder) -> None:
     """Texts that embed to zero vectors are never near duplicates, in self and cross deduplication."""
     semhash = SemHash.from_records(["", " ", "hello world"], model=model)

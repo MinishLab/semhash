@@ -22,6 +22,7 @@ from semhash.records import (
     validate_columns,
 )
 from semhash.utils import (
+    MAX_THRESHOLD,
     Encoder,
     Record,
     compute_candidate_limit,
@@ -169,6 +170,7 @@ class SemHash(Generic[Record]):
         :param threshold: Similarity threshold for deduplication.
         :return: A deduplicated list of records.
         """
+        threshold = min(threshold, MAX_THRESHOLD)
         dict_records = self._validate_if_strings(records)
 
         # Remove exact duplicates before embedding
@@ -223,6 +225,7 @@ class SemHash(Generic[Record]):
         :param threshold: Similarity threshold for deduplication.
         :return: A deduplicated list of records.
         """
+        threshold = min(threshold, MAX_THRESHOLD)
         neighbors = self.index.query_threshold(self.index.vectors, threshold=threshold)
         groups: list[list[Any]] = self.index.items
         if self._was_string:
